@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/model/dustbin_model.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/dustbin_animations.dart';
 import 'package:flutter/material.dart';
@@ -161,7 +161,7 @@ class DustbinListItemCard extends ConsumerWidget {
                       onPressed: () {
                         HapticFeedback.lightImpact();
                         ref
-                            .read(dustbinListingControllerProvider)
+                            .read(dustbinProvider)
                             .openNavigation(
                               context,
                               dustbin.latitude,

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
 import 'package:dustbin_finder/framework/core/di/injection.dart';
 import 'package:dustbin_finder/framework/core/network/network_exceptions.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/contract/dustbin_repository.dart';
@@ -145,9 +145,9 @@ class AddDustbinController extends ChangeNotifier {
         success: (data) async {
           Navigator.of(context).pop(true);
 
-          await ref
-              .read(dustbinListingControllerProvider)
-              .fetchNearbyDustbins();
+          // await ref
+          //     .read(dustbinProvider)
+          //     .fetchNearbyDustbins();
         },
         failure: (error) {
           ScaffoldMessenger.of(context).showSnackBar(

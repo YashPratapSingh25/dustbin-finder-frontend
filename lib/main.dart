@@ -1,6 +1,9 @@
+import 'package:dustbin_finder/framework/utils/app_colors.dart';
+import 'package:dustbin_finder/framework/utils/app_strings.dart';
 import 'package:dustbin_finder/ui/splash/splash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'framework/core/config/environment.dart';
 import 'framework/core/di/injection.dart';
 
@@ -17,31 +20,22 @@ class DustbinApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF167D67);
+    const seed = AppColors.primary;
     return MaterialApp(
-      title: 'Dustbin Finder',
+      title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
-        scaffoldBackgroundColor: const Color(0xFFF7F9F8),
+        scaffoldBackgroundColor: AppColors.scaffoldColor,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF7F9F8),
-          surfaceTintColor: Colors.transparent,
+          backgroundColor: AppColors.appBarBackgroundColor,
           centerTitle: false,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
         ),
-        cardTheme: CardThemeData(
-          elevation: 0,
-          color: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFFF3F6F5),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
+        textTheme: GoogleFonts.interTextTheme(
+          Theme.of(context).textTheme,
         ),
       ),
       home: const SplashPage(),

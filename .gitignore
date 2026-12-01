@@ -7,3 +7,4 @@ build/
 .metadata
 .idea/
 .vscode/
+pubspec.lock

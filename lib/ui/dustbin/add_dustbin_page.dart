@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:dustbin_finder/framework/controller/add_dustbin_controller.dart';
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/add_dustbin_map_card.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/dustbin_animations.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/photos_section.dart';
@@ -30,7 +30,7 @@ class _AddDustbinPageState extends ConsumerState<AddDustbinPage> {
       final controller = ref.read(addDustbinControllerProvider);
       controller.resetAddDustbinPage();
 
-      final position = ref.read(dustbinListingControllerProvider).position;
+      final position = ref.read(dustbinProvider).position;
       if (position != null) {
         controller.updateSelectedLatLng(position.latitude, position.longitude);
         // Delay map movement slightly to ensure layout/controller attachment
@@ -232,7 +232,7 @@ class _AddDustbinPageState extends ConsumerState<AddDustbinPage> {
                               ? null
                               : () {
                                   final position = ref
-                                      .read(dustbinListingControllerProvider)
+                                      .read(dustbinProvider)
                                       .position;
                                   if (position != null) {
                                     HapticFeedback.selectionClick();

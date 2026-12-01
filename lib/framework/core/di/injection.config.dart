@@ -12,8 +12,10 @@
 
 import 'package:dustbin_finder/framework/controller/add_dustbin_controller.dart'
     as _i971;
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart'
-    as _i121;
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart'
+    as _i612;
+import 'package:dustbin_finder/framework/controller/user_location_controller.dart'
+    as _i832;
 import 'package:dustbin_finder/framework/core/network/api_client.dart' as _i424;
 import 'package:dustbin_finder/framework/repository/dustbin/contract/dustbin_repository.dart'
     as _i241;
@@ -33,13 +35,15 @@ extension GetItInjectableX on _i174.GetIt {
       environment,
       environmentFilter,
     );
+    gh.factory<_i832.UserLocationController>(
+        () => _i832.UserLocationController());
     gh.lazySingleton<_i424.ApiClient>(() => _i424.ApiClient());
     gh.lazySingleton<_i241.DustbinRepository>(
         () => _i846.DustbinApiRepository(gh<_i424.ApiClient>()));
     gh.factory<_i971.AddDustbinController>(
         () => _i971.AddDustbinController(gh<_i241.DustbinRepository>()));
-    gh.factory<_i121.DustbinListingController>(
-        () => _i121.DustbinListingController(gh<_i241.DustbinRepository>()));
+    gh.factory<_i612.DustbinController>(
+        () => _i612.DustbinController(gh<_i241.DustbinRepository>()));
     return this;
   }
 }

@@ -1,7 +1,12 @@
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
-import 'package:dustbin_finder/ui/dustbin/dustbin_home_page.dart';
+
+import 'package:dustbin_finder/framework/controller/user_location_controller.dart';
+import 'package:dustbin_finder/framework/utils/app_colors.dart';
+import 'package:dustbin_finder/framework/utils/app_enums.dart';
+import 'package:dustbin_finder/ui/home/home_page.dart';
+import 'package:dustbin_finder/ui/splash/helper/location_permission_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -10,29 +15,63 @@ class SplashPage extends ConsumerStatefulWidget {
   ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends ConsumerState<SplashPage> {
+class _SplashPageState extends ConsumerState<SplashPage>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeApp();
+      ref.read(userLocationProvider).handleLocationPermission();
     });
   }
 
-  Future<void> _initializeApp() async {
-    try {
-      final controller = ref.read(dustbinListingControllerProvider);
-      await controller.initialize();
-    } catch (error, stackTrace) {
-      debugPrint('App initialization failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      if (!mounted) return;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
-      Navigator.of(context).pushReplacement(
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Check permission after coming from settings page
+    final controller = ref.read(userLocationProvider);
+    if (state == AppLifecycleState.resumed &&
+        controller.navigatingFromSettings) {
+      controller.handleLocationPermission();
+      controller.updateNavigatingFromSettings(navigating: false);
+    }
+  }
+
+  Future<void> handleLocationSheetOnAction() async {
+    final controller = ref.read(userLocationProvider);
+    if (controller.permissionStatus == LocationPermissionStatus.denied) {
+      controller.handleLocationPermission();
+    } else if (controller.permissionStatus ==
+            LocationPermissionStatus.deniedForever ||
+        controller.permissionStatus == LocationPermissionStatus.inaccurate) {
+      await Geolocator.openAppSettings();
+      controller.updateNavigatingFromSettings(navigating: true);
+    } else if (controller.permissionStatus ==
+        LocationPermissionStatus.serviceDisabled) {
+      await Geolocator.openLocationSettings();
+      controller.updateNavigatingFromSettings(navigating: true);
+    }
+  }
+
+  Future<void> fetchLocationAndNavigate(BuildContext context) async {
+    final controller = ref.read(userLocationProvider);
+
+    bool shouldNavigate = await controller.getUserLocation();
+
+    if (shouldNavigate && !controller.isNavigatingToHomeYet) {
+      // Avoid multiple requests for navigation
+      controller.updateNavigatingToHome(navigating: true);
+      Navigator.pushReplacement(
+        context,
         MaterialPageRoute(
-          builder: (_) => const DustbinHomePage(),
+          builder: (context) => const HomePage(),
         ),
       );
     }
@@ -40,33 +79,59 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    ref.listen(userLocationProvider, (previous, next) {
+      // Show the sheet only when the user has interacted with the permission dialog
+      // or if the permission is not granted.
+      if (next.permissionStatus != LocationPermissionStatus.unknown &&
+          next.permissionStatus != LocationPermissionStatus.granted &&
+          !next.isPermissionSheetOpen) {
+        next.toggleSheetState(isOpen: true);
+        showModalBottomSheet(
+          context: context,
+          builder: (context) {
+            return LocationPermissionBottomSheet(
+                onAction: handleLocationSheetOnAction);
+          },
+        );
+      } else if (next.permissionStatus == LocationPermissionStatus.granted) {
+        // Close the sheet if open
+        if (next.isPermissionSheetOpen) {
+          Navigator.pop(context);
+          next.toggleSheetState(isOpen: false);
+        }
+        // Fetch user location and navigate to home screen.
+        fetchLocationAndNavigate(context);
+      }
+    });
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: AppColors.scaffoldColor,
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
-                  height: 100,
-                  width: 100,
-                  child: Image.asset("assets/images/recycle-bin.png")),
+                height: 100,
+                width: 100,
+                child: Image.asset('assets/images/recycle-bin.png'),
+              ),
               const SizedBox(height: 24),
-              Text(
+              const Text(
                 'Dustbin Finder',
-                style: theme.textTheme.headlineMedium?.copyWith(
+                style: TextStyle(
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.green.shade700,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
+              const Text(
                 'Find nearby dustbins. Keep your city clean.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.greyTextColor,
                 ),
               ),
             ],

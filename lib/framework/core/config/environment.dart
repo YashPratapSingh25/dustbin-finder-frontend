@@ -21,11 +21,11 @@ class EnvironmentConfig {
 
     switch (environment) {
       case AppEnvironment.dev:
-        return 'http://192.168.1.10:8000';
+        return 'http://192.168.2.132:8000';
       case AppEnvironment.qa:
         return 'https://qa-api.example.com';
       case AppEnvironment.prod:
-        return 'https://api.example.com';
+        return 'https://dustbin-finder-backend.onrender.com';
     }
   }
 }

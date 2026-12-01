@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/dustbin_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +13,7 @@ class DustbinHeaderBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.watch(dustbinListingControllerProvider);
+    final controller = ref.watch(dustbinProvider);
     final isLoading = controller.fetchDustbinsState.isLoading;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

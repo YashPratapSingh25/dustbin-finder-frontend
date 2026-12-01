@@ -1,4 +1,4 @@
-import 'package:dustbin_finder/framework/controller/dustbin_listing_controller.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
 import 'package:dustbin_finder/ui/dustbin/add_dustbin_page.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/dustbin_animations.dart';
 import 'package:dustbin_finder/ui/dustbin/helper/dustbin_bottom_sheet.dart';
@@ -51,7 +51,7 @@ class _DustbinHomePageState extends ConsumerState<DustbinHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = ref.watch(dustbinListingControllerProvider);
+    final controller = ref.watch(dustbinProvider);
     final topInset = MediaQuery.paddingOf(context).top;
     final selected = controller.selectedDustbin;
 
