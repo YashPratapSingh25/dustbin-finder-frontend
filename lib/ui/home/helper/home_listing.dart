@@ -1,8 +1,11 @@
-import 'package:dustbin_finder/framework/repository/dustbin/model/dustbin_model.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
+import 'package:dustbin_finder/framework/controller/home_map_controller.dart';
+import 'package:dustbin_finder/framework/controller/user_location_controller.dart';
 import 'package:dustbin_finder/framework/utils/app_colors.dart';
 import 'package:dustbin_finder/framework/utils/app_strings.dart';
 import 'package:dustbin_finder/ui/home/helper/home_dustbin_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Skeleton loading state
 Widget _buildLoadingState() {
@@ -167,33 +170,31 @@ Widget _buildEmptyState({
   );
 }
 
-class HomeListing extends StatelessWidget {
-  final bool isLoading;
-  final String? errorMessage;
-  final List<Dustbin> dustbins;
-  final void Function() onRetry;
+class HomeListing extends ConsumerWidget {
 
-  const HomeListing(
-      {super.key,
-      required this.isLoading,
-      required this.errorMessage,
-      required this.dustbins,
-      required this.onRetry});
+
+  const HomeListing({super.key,});
 
   @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dustbinWatch = ref.watch(dustbinProvider);
+    final dustbins = dustbinWatch.fetchDustbinsState.success?.result ?? [];
+    final userLocationWatch = ref.watch(userLocationProvider);
+
+    if (dustbinWatch.fetchDustbinsState.isLoading) {
       return _buildLoadingState();
     }
 
-    if (errorMessage != null) {
+    if (dustbinWatch.fetchDustbinsState.errorMessage != null) {
       return _buildEmptyState(
         icon: Icons.cloud_off_outlined,
         title: AppStrings.dustbinLoadErrorTitle,
         subtitle:
             AppStrings.dustbinLoadErrorSubtitle,
         buttonText: AppStrings.tryAgain,
-        onRetry: onRetry,
+        onRetry: () {
+          dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng);
+        },
       );
     }
 
@@ -204,7 +205,9 @@ class HomeListing extends StatelessWidget {
         subtitle:
             AppStrings.noDustbinsSubtitle,
         buttonText: AppStrings.refresh,
-        onRetry: onRetry,
+        onRetry: () {
+          dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng);
+        },
       );
     }
 
@@ -258,15 +261,23 @@ class HomeListing extends StatelessWidget {
               children: List.generate(dustbins.length, (index) {
                 final dustbin = dustbins[index];
 
-                return HomeDustbinCard(
-                  imageUrl: dustbin.photoUrls.isNotEmpty
-                      ? dustbin.photoUrls.first
-                      : null,
-                  dustbinName: dustbin.name,
-                  distanceInM: dustbin.distanceInM,
-                  confideneScore: dustbin.confidenceScore,
-                  reportCount: dustbin.reportCount,
-                  lastVerified: dustbin.lastVerifiedAt,
+                return GestureDetector(
+                  onTap: () {
+                    dustbinWatch.updateSelectedDustbin(dustbin.id);
+                    ref.read(homeMapProvider).moveMap(dustbin.latitude, dustbin.longitude);
+                  },
+                  child: HomeDustbinCard(
+                    key: dustbinWatch.dustbinKeyMap[dustbin.id],
+                    imageUrl: dustbin.photoUrls.isNotEmpty
+                        ? dustbin.photoUrls.first
+                        : null,
+                    dustbinName: dustbin.name,
+                    distanceInM: dustbin.distanceInM,
+                    confideneScore: dustbin.confidenceScore,
+                    reportCount: dustbin.reportCount,
+                    lastVerified: dustbin.lastVerifiedAt,
+                    isSelected: dustbin.id == dustbinWatch.selectedDustbinId,
+                  ),
                 );
               }),
             ),

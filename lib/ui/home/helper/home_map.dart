@@ -1,35 +1,36 @@
-import 'package:dustbin_finder/framework/repository/dustbin/model/dustbin_model.dart';
+import 'package:dustbin_finder/framework/controller/dustbin_controller.dart';
+import 'package:dustbin_finder/framework/controller/home_map_controller.dart';
+import 'package:dustbin_finder/framework/controller/user_location_controller.dart';
 import 'package:dustbin_finder/framework/utils/app_colors.dart';
 import 'package:dustbin_finder/gen/assets.gen.dart';
+import 'package:dustbin_finder/ui/home/helper/dustbin_marker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
-class HomeMap extends StatefulWidget {
-  final Position userLocation;
-  final List<Dustbin> dustbins;
-  const HomeMap(
-      {super.key, required this.userLocation, required this.dustbins});
+class HomeMap extends ConsumerStatefulWidget {
+
+  const HomeMap({super.key,});
 
   @override
-  State<HomeMap> createState() => _HomeMapState();
+  ConsumerState<HomeMap> createState() => _HomeMapState();
 }
 
-class _HomeMapState extends State<HomeMap> {
-  @override
-  void initState() {
-    super.initState();
-  }
+class _HomeMapState extends ConsumerState<HomeMap> {
 
   @override
   Widget build(BuildContext context) {
-    final currentLocation =
-        LatLng(widget.userLocation.latitude, widget.userLocation.longitude);
+    final userLocationWatch = ref.watch(userLocationProvider);
+    final homeMapController = ref.watch(homeMapProvider);
+    final dustbinWatch = ref.watch(dustbinProvider);
+
+    final currentLocation = LatLng(userLocationWatch.userLatLng!.latitude, userLocationWatch.userLatLng!.longitude);
 
     return FlutterMap(
-        options: MapOptions(initialCenter: currentLocation, initialZoom: 16),
+        mapController: homeMapController.mapController,
+        options: MapOptions(initialCenter: currentLocation, initialZoom: 17),
         children: [
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -57,15 +58,17 @@ class _HomeMapState extends State<HomeMap> {
               ),
             ),
             ...List.generate(
-              widget.dustbins.length,
+              dustbinWatch.fetchDustbinsState.success?.result.length ?? 0,
               (index) {
-                final dustbin = widget.dustbins[index];
+                final dustbin = dustbinWatch.fetchDustbinsState.success!.result[index];
                 return Marker(
                   point: LatLng(dustbin.latitude, dustbin.longitude),
-                  child: SvgPicture.asset(
-                    Assets.svgs.dustbinMarker,
-                    width: 20,
-                    height: 20,
+                  child: DustbinMarker(
+                    isSelected: dustbinWatch.selectedDustbinId == dustbin.id,
+                    onTap: () {
+                      dustbinWatch.updateSelectedDustbin(dustbin.id);
+                      homeMapController.moveMap(dustbin.latitude, dustbin.longitude);
+                    }
                   ),
                 );
               },

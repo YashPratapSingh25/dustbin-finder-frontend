@@ -5,6 +5,7 @@ import 'package:dustbin_finder/ui/home/helper/home_app_bar.dart';
 import 'package:dustbin_finder/ui/home/helper/home_listing.dart';
 import 'package:dustbin_finder/ui/home/helper/home_map.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -16,11 +17,35 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
+      // Fetch nearby dustbins from user position
+      ref.read(dustbinProvider).fetchNearbyDustbins(ref.read(userLocationProvider).userLatLng);
+    },);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final dustbinListingWatch = ref.watch(dustbinProvider);
     final userLocationWatch = ref.watch(userLocationProvider);
 
-    final dustbins = dustbinListingWatch.fetchDustbinsState.success?.result;
+    ref.listen(
+      dustbinProvider, 
+      (previous, next) {
+        // If selected dustbin is not null
+        // and if the selected dustbin is different
+        if (next.selectedDustbinId != null && next.selectedDustbinId != next.previouslySelectedDustbinId) {
+          // Move the camera focus to that the dustbin with that specific context
+          final dustbinListItemKey = next.dustbinKeyMap[next.selectedDustbinId];
+          Scrollable.ensureVisible(
+            dustbinListItemKey!.currentContext!,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeIn,
+            alignment: 0.5
+          );
+        }  
+      },
+    );
 
     return Scaffold(
       appBar: HomeAppBar(
@@ -34,28 +59,15 @@ class _HomePageState extends ConsumerState<HomePage> {
           SizedBox(
             height: MediaQuery.heightOf(context) * 0.4,
             child: userLocationWatch.userLatLng != null
-                ? HomeMap(
-                    userLocation: userLocationWatch.userLatLng!,
-                    dustbins: dustbins ?? [],
-                  )
+                ? const HomeMap()
                 : const Center(child: CircularProgressIndicator()),
           ),
 
-          Expanded(
-            child: HomeListing(
-              isLoading: dustbinListingWatch.fetchDustbinsState.isLoading,
-              errorMessage:
-                  dustbinListingWatch.fetchDustbinsState.errorMessage,
-              dustbins: dustbins ?? [],
-              onRetry: () {
-                ref.read(dustbinProvider).fetchNearbyDustbins(userLocationWatch.userLatLng);
-              },
-            ),
+          const Expanded(
+            child: HomeListing(),
           ),
         ],
       ),
     );
   }
-
-  
 }

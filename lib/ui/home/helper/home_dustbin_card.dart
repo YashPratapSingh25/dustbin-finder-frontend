@@ -12,6 +12,7 @@ class HomeDustbinCard extends StatelessWidget {
   final int? confideneScore;
   final int? reportCount;
   final DateTime? lastVerified;
+  final bool isSelected;
   const HomeDustbinCard(
       {super.key,
       this.imageUrl,
@@ -19,17 +20,20 @@ class HomeDustbinCard extends StatelessWidget {
       this.dustbinName,
       this.confideneScore,
       this.reportCount,
-      this.lastVerified});
+      this.lastVerified,
+      this.isSelected = false});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Card(
+        elevation: isSelected ? 5 : 1,
         color: AppColors.clrWhite,
         shape: ContinuousRectangleBorder(
-            side: const BorderSide(color: AppColors.primary),
-            borderRadius: BorderRadius.circular(24.0)),
+            side: BorderSide(color: isSelected ? AppColors.primary : AppColors.primary.withValues(alpha: 0.25), width: 2),
+            borderRadius: BorderRadius.circular(24.0),
+          ),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Row(

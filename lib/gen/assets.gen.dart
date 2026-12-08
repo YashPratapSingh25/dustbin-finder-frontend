@@ -32,6 +32,9 @@ class $AssetsSvgsGen {
   /// File path: assets/svgs/dustbin-marker.svg
   String get dustbinMarker => 'assets/svgs/dustbin-marker.svg';
 
+  /// File path: assets/svgs/dustbin.svg
+  String get dustbin => 'assets/svgs/dustbin.svg';
+
   /// File path: assets/svgs/location-icon.svg
   String get locationIcon => 'assets/svgs/location-icon.svg';
 
@@ -56,6 +59,7 @@ class $AssetsSvgsGen {
   /// List of all assets
   List<String> get values => [
         dustbinMarker,
+        dustbin,
         locationIcon,
         mapPinCopy,
         mapPin,

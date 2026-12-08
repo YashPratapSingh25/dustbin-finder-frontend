@@ -18,7 +18,27 @@ class DustbinController extends ChangeNotifier {
   DustbinController(this.dustbinRepository);
   final DustbinRepository dustbinRepository;
 
+  String? selectedDustbinId;
+  String? previouslySelectedDustbinId;
+
+  void updateSelectedDustbin(String newDustbinId) {
+    previouslySelectedDustbinId = selectedDustbinId;
+    selectedDustbinId = newDustbinId;
+    notifyListeners();
+  }
+
+  // Maintains a map to store dustbin id and its global key which is assigned to list elements
+  // so that we can find the selected dustbin in the list when tapped on the specific dustbin map marker
+  Map <String, GlobalKey> dustbinKeyMap = {};
+
   final fetchDustbinsState = UiState<NearbyDustbinsResponseModel>();
+
+  void updateDustbinKeyMap (List<Dustbin> dustbins) {
+    for (final dustbin in dustbins) {
+      // Add the dustbin id and a new global key if a key doesn't exist
+      dustbinKeyMap.putIfAbsent(dustbin.id, () => GlobalKey(),);
+    }
+  }
 
   Future<void> fetchNearbyDustbins(Position? position) async {
     if (position == null) return;
@@ -39,6 +59,8 @@ class DustbinController extends ChangeNotifier {
       nearbyResponse.when(
         success: (data) {
           fetchDustbinsState.success = data;
+          // Add the dustbins in the map
+          updateDustbinKeyMap(fetchDustbinsState.success!.result);
         },
         failure: (error) {
           fetchDustbinsState.errorMessage = error.message;
