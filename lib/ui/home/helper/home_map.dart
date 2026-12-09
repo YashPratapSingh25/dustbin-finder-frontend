@@ -4,6 +4,7 @@ import 'package:dustbin_finder/framework/controller/user_location_controller.dar
 import 'package:dustbin_finder/framework/utils/app_colors.dart';
 import 'package:dustbin_finder/gen/assets.gen.dart';
 import 'package:dustbin_finder/ui/home/helper/dustbin_marker.dart';
+import 'package:dustbin_finder/ui/utils/map_curve_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,24 @@ class _HomeMapState extends ConsumerState<HomeMap> with TickerProviderStateMixin
 
     final currentLocation = LatLng(userLocationWatch.userLatLng!.latitude, userLocationWatch.userLatLng!.longitude);
 
+    // Flutter Map doesn't directly provide a dotted stroke style for Polyline, so generate small individual segments.
+    List<Polyline<Object>> createDottedLine(List<LatLng> points) {
+      final polylines = <Polyline<Object>>[];
+
+      for (int i = 0; i < points.length - 1; i += 2) {
+        polylines.add(
+          Polyline<Object>(
+            points: [points[i], points[i + 1]],
+            strokeWidth: 2.5,
+            color: AppColors.clrBlack,
+          ),
+        );
+      }
+
+      return polylines;
+    }
+
+
     return Stack(
       children: [
             FlutterMap(
@@ -43,6 +62,22 @@ class _HomeMapState extends ConsumerState<HomeMap> with TickerProviderStateMixin
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: "com.example.dustbin_finder",
               ),
+
+              PolylineLayer<Object>(
+                polylines: dustbinWatch.selectedDustbin == null
+                    ? <Polyline<Object>>[]
+                    : createDottedLine(
+                        MapCurveHelper.generateCurve(
+                          start: currentLocation,
+                          end: LatLng(
+                            dustbinWatch.selectedDustbin!.latitude,
+                            dustbinWatch.selectedDustbin!.longitude,
+                          ),
+                          curvature: 0.25,
+                        ),
+                      ),
+              ),
+
               MarkerLayer(markers: [
                 Marker(
                   point: currentLocation,

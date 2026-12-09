@@ -27,6 +27,10 @@ class DustbinController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Dustbin? get selectedDustbin => selectedDustbinId == null ?
+    null :
+    fetchDustbinsState.success?.result.firstWhere((element) => element.id == selectedDustbinId,);
+
   // Maintains a map to store dustbin id and its global key which is assigned to list elements
   // so that we can find the selected dustbin in the list when tapped on the specific dustbin map marker
   Map <String, GlobalKey> dustbinKeyMap = {};

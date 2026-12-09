@@ -13,6 +13,7 @@ class AppColors {
   static const Color clrBrown79642F = Color(0xFF79642F);
   static const Color clrEAF0E6 = Color(0xFFEAF0E6);
   static const Color clrWhite = Color(0xFFFFFFFF);
+  static const Color clrBlack = Color(0xff000000);
   static const Color clrBlue4C809B = Color(0xff4C809B);
   static const Color clrGreenB9CDBD = Color(0xffB9CDBD);
 }
