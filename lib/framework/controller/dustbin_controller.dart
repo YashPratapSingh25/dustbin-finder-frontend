@@ -21,7 +21,7 @@ class DustbinController extends ChangeNotifier {
   String? selectedDustbinId;
   String? previouslySelectedDustbinId;
 
-  void updateSelectedDustbin(String newDustbinId) {
+  void updateSelectedDustbin(String? newDustbinId) {
     previouslySelectedDustbinId = selectedDustbinId;
     selectedDustbinId = newDustbinId;
     notifyListeners();

@@ -171,9 +171,10 @@ Widget _buildEmptyState({
 }
 
 class HomeListing extends ConsumerWidget {
+  final ScrollController scrollController;
 
 
-  const HomeListing({super.key,});
+  const HomeListing({super.key, required this.scrollController,});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -212,6 +213,7 @@ class HomeListing extends ConsumerWidget {
     }
 
     return SingleChildScrollView(
+      controller: scrollController,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

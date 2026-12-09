@@ -28,52 +28,79 @@ class _HomeMapState extends ConsumerState<HomeMap> {
 
     final currentLocation = LatLng(userLocationWatch.userLatLng!.latitude, userLocationWatch.userLatLng!.longitude);
 
-    return FlutterMap(
-        mapController: homeMapController.mapController,
-        options: MapOptions(initialCenter: currentLocation, initialZoom: 17),
-        children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: "com.example.dustbin_finder",
-          ),
-          MarkerLayer(markers: [
-            Marker(
-              point: currentLocation,
-              width: 60,
-              height: 60,
-              alignment: Alignment.center,
-              child: Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: AppColors.clrBlue4C809B.withValues(alpha: 0.13),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  Assets.svgs.userLocation,
-                  width: 20,
-                  height: 20,
-                ),
+    return Stack(
+      children: [
+            FlutterMap(
+            mapController: homeMapController.mapController,
+            options: MapOptions(initialCenter: currentLocation, initialZoom: 17),
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: "com.example.dustbin_finder",
               ),
-            ),
-            ...List.generate(
-              dustbinWatch.fetchDustbinsState.success?.result.length ?? 0,
-              (index) {
-                final dustbin = dustbinWatch.fetchDustbinsState.success!.result[index];
-                return Marker(
-                  point: LatLng(dustbin.latitude, dustbin.longitude),
-                  child: DustbinMarker(
-                    isSelected: dustbinWatch.selectedDustbinId == dustbin.id,
-                    onTap: () {
-                      dustbinWatch.updateSelectedDustbin(dustbin.id);
-                      homeMapController.moveMap(dustbin.latitude, dustbin.longitude);
-                    }
+              MarkerLayer(markers: [
+                Marker(
+                  point: currentLocation,
+                  width: 60,
+                  height: 60,
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: AppColors.clrBlue4C809B.withValues(alpha: 0.13),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      Assets.svgs.userLocation,
+                      width: 20,
+                      height: 20,
+                    ),
                   ),
-                );
-              },
+                ),
+                ...List.generate(
+                  dustbinWatch.fetchDustbinsState.success?.result.length ?? 0,
+                  (index) {
+                    final dustbin = dustbinWatch.fetchDustbinsState.success!.result[index];
+                    return Marker(
+                      point: LatLng(dustbin.latitude, dustbin.longitude),
+                      child: DustbinMarker(
+                        isSelected: dustbinWatch.selectedDustbinId == dustbin.id,
+                        onTap: () {
+                          dustbinWatch.updateSelectedDustbin(dustbin.id);
+                          homeMapController.moveMap(dustbin.latitude, dustbin.longitude);
+                        }
+                      ),
+                    );
+                  },
+                )
+              ])
+            ]),
+
+            // Recenter logo
+            Positioned(
+              bottom: 20,
+              right: 20,
+              child: InkWell(
+                onTap: () {
+                  dustbinWatch.updateSelectedDustbin(null);
+                  homeMapController.moveMap(userLocationWatch.userLatLng!.latitude, userLocationWatch.userLatLng!.longitude);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.clrWhite,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SvgPicture.asset(
+                    Assets.svgs.recenterLogo,
+                    height: 24  ,
+                  )
+                ),
+              )
             )
-          ])
-        ]);
+          ],
+    );
   }
 }
