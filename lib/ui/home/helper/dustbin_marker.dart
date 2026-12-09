@@ -18,9 +18,7 @@ class DustbinMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
+      child: Container(
         width: 34,
         height: 34,
         decoration: BoxDecoration(

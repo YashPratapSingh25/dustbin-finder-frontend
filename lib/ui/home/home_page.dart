@@ -34,13 +34,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     ref.listen(
       dustbinProvider, 
       (previous, next) async {
-        // If selected dustbin is not null
+        // If new selected dustbin is actually null
         if (next.selectedDustbinId == null) {
-          await scrollController.animateTo(
-            0, 
-            duration: const Duration(milliseconds: 300), 
-            curve: Curves.easeIn
-          );
+          // If scroll controller has the scroll widget rendered
+          if (scrollController.hasClients) {
+            await scrollController.animateTo(
+              0, 
+              duration: const Duration(milliseconds: 300), 
+              curve: Curves.easeIn
+            );
+          }
         }
         // If the selected dustbin is different
         else if (next.selectedDustbinId != next.previouslySelectedDustbinId) {

@@ -18,7 +18,12 @@ class HomeMap extends ConsumerStatefulWidget {
   ConsumerState<HomeMap> createState() => _HomeMapState();
 }
 
-class _HomeMapState extends ConsumerState<HomeMap> {
+class _HomeMapState extends ConsumerState<HomeMap> with TickerProviderStateMixin {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(homeMapProvider).initialize(this);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +74,7 @@ class _HomeMapState extends ConsumerState<HomeMap> {
                         isSelected: dustbinWatch.selectedDustbinId == dustbin.id,
                         onTap: () {
                           dustbinWatch.updateSelectedDustbin(dustbin.id);
-                          homeMapController.moveMap(dustbin.latitude, dustbin.longitude);
+                          homeMapController.fitCamera(ref, dustbin.latitude, dustbin.longitude);
                         }
                       ),
                     );

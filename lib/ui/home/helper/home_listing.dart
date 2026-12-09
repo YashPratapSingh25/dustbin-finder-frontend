@@ -212,79 +212,82 @@ class HomeListing extends ConsumerWidget {
       );
     }
 
-    return SingleChildScrollView(
-      controller: scrollController,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 24,
-              bottom: 8,
-            ),
-            child: Row(
-              children: [
-                Text(
-                  AppStrings.aBitWithinReach,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryTextColor,
+    return RefreshIndicator(
+      onRefresh: () => dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng),
+      child: SingleChildScrollView(
+        controller: scrollController,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 24,
+                bottom: 8,
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    AppStrings.aBitWithinReach,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryTextColor,
+                    ),
                   ),
-                ),
-                Spacer(),
-                Text(
-                  AppStrings.nearest,
-                  style: TextStyle(
+                  Spacer(),
+                  Text(
+                    AppStrings.nearest,
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Icon(
+                    Icons.arrow_drop_down,
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
                   ),
-                ),
-                SizedBox(width: 8),
-                Icon(
-                  Icons.arrow_drop_down,
-                  color: AppColors.primary,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              AppStrings.dustbinsNearby(dustbins.length),
-              style: const TextStyle(color: AppColors.greyTextColor),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                AppStrings.dustbinsNearby(dustbins.length),
+                style: const TextStyle(color: AppColors.greyTextColor),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: List.generate(dustbins.length, (index) {
-                final dustbin = dustbins[index];
-
-                return GestureDetector(
-                  onTap: () {
-                    dustbinWatch.updateSelectedDustbin(dustbin.id);
-                    ref.read(homeMapProvider).moveMap(dustbin.latitude, dustbin.longitude);
-                  },
-                  child: HomeDustbinCard(
-                    key: dustbinWatch.dustbinKeyMap[dustbin.id],
-                    imageUrl: dustbin.photoUrls.isNotEmpty
-                        ? dustbin.photoUrls.first
-                        : null,
-                    dustbinName: dustbin.name,
-                    distanceInM: dustbin.distanceInM,
-                    confideneScore: dustbin.confidenceScore,
-                    reportCount: dustbin.reportCount,
-                    lastVerified: dustbin.lastVerifiedAt,
-                    isSelected: dustbin.id == dustbinWatch.selectedDustbinId,
-                  ),
-                );
-              }),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: List.generate(dustbins.length, (index) {
+                  final dustbin = dustbins[index];
+      
+                  return GestureDetector(
+                    onTap: () {
+                      dustbinWatch.updateSelectedDustbin(dustbin.id);
+                      ref.read(homeMapProvider).fitCamera(ref, dustbin.latitude, dustbin.longitude);
+                    },
+                    child: HomeDustbinCard(
+                      key: dustbinWatch.dustbinKeyMap[dustbin.id],
+                      imageUrl: dustbin.photoUrls.isNotEmpty
+                          ? dustbin.photoUrls.first
+                          : null,
+                      dustbinName: dustbin.name,
+                      distanceInM: dustbin.distanceInM,
+                      confideneScore: dustbin.confidenceScore,
+                      reportCount: dustbin.reportCount,
+                      lastVerified: dustbin.lastVerifiedAt,
+                      isSelected: dustbin.id == dustbinWatch.selectedDustbinId,
+                    ),
+                  );
+                }),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
