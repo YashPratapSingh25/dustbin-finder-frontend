@@ -23,7 +23,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.initState();
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
       // Fetch nearby dustbins from user position
-      ref.read(dustbinProvider).fetchNearbyDustbins(ref.read(userLocationProvider).userLatLng);
+      ref.read(dustbinProvider).fetchNearbyDustbins(ref);
     },);
   }
 

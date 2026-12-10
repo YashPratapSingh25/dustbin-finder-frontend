@@ -21,7 +21,7 @@ class EnvironmentConfig {
 
     switch (environment) {
       case AppEnvironment.dev:
-        return 'http://192.168.2.132:8000';
+        return 'http://10.203.148.33:8000';
       case AppEnvironment.qa:
         return 'https://qa-api.example.com';
       case AppEnvironment.prod:

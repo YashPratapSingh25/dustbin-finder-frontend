@@ -1,7 +1,10 @@
+import 'package:dustbin_finder/framework/controller/user_location_controller.dart';
 import 'package:dustbin_finder/framework/core/di/injection.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/contract/dustbin_repository.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/model/dustbin_model.dart';
+import 'package:dustbin_finder/framework/repository/dustbin/model/request/direction_request_model.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/model/request/nearby_dustbins_request_model.dart';
+import 'package:dustbin_finder/framework/repository/dustbin/model/response/direction_response_model.dart';
 import 'package:dustbin_finder/framework/repository/dustbin/model/response/nearby_dustbin_response_model.dart';
 import 'package:dustbin_finder/framework/utils/ui_state.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +27,15 @@ class DustbinController extends ChangeNotifier {
   void updateSelectedDustbin(String? newDustbinId) {
     previouslySelectedDustbinId = selectedDustbinId;
     selectedDustbinId = newDustbinId;
+
+    if (newDustbinId == null) {
+      _directionRequestId++;
+      dustbinDirectionState
+        ..isLoading = false
+        ..success = null
+        ..errorMessage = null;
+    }
+
     notifyListeners();
   }
 
@@ -44,8 +56,8 @@ class DustbinController extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchNearbyDustbins(Position? position) async {
-    if (position == null) return;
+  Future<void> fetchNearbyDustbins(WidgetRef ref) async {
+    final position = ref.watch(userLocationProvider).userLatLng!;
 
     fetchDustbinsState
       ..isLoading = true
@@ -75,6 +87,59 @@ class DustbinController extends ChangeNotifier {
     } finally {
       fetchDustbinsState.isLoading = false;
       notifyListeners();
+    }
+  }
+
+  final dustbinDirectionState = UiState<DirectionResponseModel>();
+
+  int _directionRequestId = 0;
+
+  Future<void> fetchDustbinDirection(
+    WidgetRef ref,
+    double dustbinLatitude,
+    double dustbinLongitude,
+  ) async {
+    final requestId = ++_directionRequestId;
+
+    final userPosition = ref.read(userLocationProvider).userLatLng!;
+
+    dustbinDirectionState
+      ..isLoading = true
+      ..errorMessage = null
+      ..success = null;
+
+    notifyListeners();
+
+    try {
+      final dustbinDirections =
+          await dustbinRepository.fetchDustbinDirections(
+        DirectionRequestModel(
+          userLatitude: userPosition.latitude,
+          userLongitude: userPosition.longitude,
+          dustbinLatitude: dustbinLatitude,
+          dustbinLongitude: dustbinLongitude,
+        ),
+      );
+
+      if (requestId != _directionRequestId) return;
+
+      dustbinDirections.when(
+        success: (data) {
+          dustbinDirectionState.success = data;
+        },
+        failure: (error) {
+          dustbinDirectionState.errorMessage = error.message;
+        },
+      );
+    } catch (error) {
+      if (requestId != _directionRequestId) return;
+
+      dustbinDirectionState.errorMessage = error.toString();
+    } finally {
+      if (requestId == _directionRequestId) {
+        dustbinDirectionState.isLoading = false;
+        notifyListeners();
+      }
     }
   }
 }

@@ -194,7 +194,7 @@ class HomeListing extends ConsumerWidget {
             AppStrings.dustbinLoadErrorSubtitle,
         buttonText: AppStrings.tryAgain,
         onRetry: () {
-          dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng);
+          dustbinWatch.fetchNearbyDustbins(ref);
         },
       );
     }
@@ -207,13 +207,13 @@ class HomeListing extends ConsumerWidget {
             AppStrings.noDustbinsSubtitle,
         buttonText: AppStrings.refresh,
         onRetry: () {
-          dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng);
+          dustbinWatch.fetchNearbyDustbins(ref);
         },
       );
     }
 
     return RefreshIndicator(
-      onRefresh: () => dustbinWatch.fetchNearbyDustbins(userLocationWatch.userLatLng),
+      onRefresh: () => dustbinWatch.fetchNearbyDustbins(ref),
       child: SingleChildScrollView(
         controller: scrollController,
         child: Column(
@@ -268,7 +268,6 @@ class HomeListing extends ConsumerWidget {
                   return GestureDetector(
                     onTap: () {
                       dustbinWatch.updateSelectedDustbin(dustbin.id);
-                      ref.read(homeMapProvider).fitCamera(ref, dustbin.latitude, dustbin.longitude);
                     },
                     child: HomeDustbinCard(
                       key: dustbinWatch.dustbinKeyMap[dustbin.id],
